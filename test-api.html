@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FarmAssist API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        button { padding: 10px 15px; margin: 5px; background: #11a754; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .result { background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 5px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>🧪 FarmAssist Backend API Test</h1>
+    
+    <div class="test-section">
+        <h3>Test Connection</h3>
+        <button onclick="testConnection()">Test Backend Connection</button>
+        <div id="connectionResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Smart Query Test</h3>
+        <input type="text" id="queryInput" placeholder="Enter your question..." style="width: 300px; padding: 8px;">
+        <button onclick="testSmartQuery()">Test Smart Query</button>
+        <div id="queryResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Animal Care Test</h3>
+        <input type="text" id="animalQuery" placeholder="Animal care question..." style="width: 200px; padding: 8px;">
+        <select id="animalType" style="padding: 8px;">
+            <option value="livestock">Livestock</option>
+            <option value="poultry">Poultry</option>
+            <option value="other">Other</option>
+        </select>
+        <button onclick="testAnimalCare()">Test Animal Care</button>
+        <div id="animalResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Weather Test</h3>
+        <button onclick="testWeather()">Test Weather API</button>
+        <div id="weatherResult" class="result"></div>
+    </div>
+
+    <script>
+        async function testConnection() {
+            const resultDiv = document.getElementById('connectionResult');
+            resultDiv.textContent = 'Testing connection...';
+            
+            try {
+                const response = await fetch('http://localhost:3000/test');
+                const data = await response.json();
+                resultDiv.textContent = '✅ Success: ' + JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.textContent = '❌ Error: ' + error.message;
+            }
+        }
+        
+        async function testSmartQuery() {
+            const query = document.getElementById('queryInput').value;
+            const resultDiv = document.getElementById('queryResult');
+            
+            if (!query) {
+                resultDiv.textContent = 'Please enter a question';
+                return;
+            }
+            
+            resultDiv.textContent = 'Processing query...';
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/smart-query', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query })
+                });
+                const data = await response.json();
+                resultDiv.textContent = '✅ Success: ' + JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.textContent = '❌ Error: ' + error.message;
+            }
+        }
+        
+        async function testAnimalCare() {
+            const query = document.getElementById('animalQuery').value;
+            const animalType = document.getElementById('animalType').value;
+            const resultDiv = document.getElementById('animalResult');
+            
+            if (!query) {
+                resultDiv.textContent = 'Please enter an animal care question';
+                return;
+            }
+            
+            resultDiv.textContent = 'Getting advice...';
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/animal-care', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, animalType })
+                });
+                const data = await response.json();
+                resultDiv.textContent = '✅ Success: ' + JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.textContent = '❌ Error: ' + error.message;
+            }
+        }
+        
+        async function testWeather() {
+            const resultDiv = document.getElementById('weatherResult');
+            resultDiv.textContent = 'Getting weather data...';
+            
+            try {
+                // Test with Delhi coordinates
+                const response = await fetch('http://localhost:3000/api/weather/28.6139/77.2090');
+                const data = await response.json();
+                resultDiv.textContent = '✅ Success: ' + JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.textContent = '❌ Error: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

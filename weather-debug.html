@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather Debug Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        button { padding: 10px 15px; margin: 5px; background: #11a754; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .result { background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 5px; white-space: pre-wrap; }
+        .log { background: #333; color: #0f0; padding: 10px; border-radius: 5px; font-family: monospace; font-size: 12px; height: 200px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <h1>🌦️ Weather Function Debug Test</h1>
+    
+    <div class="section">
+        <h3>Console Logs</h3>
+        <div id="logs" class="log"></div>
+        <button onclick="clearLogs()">Clear Logs</button>
+    </div>
+    
+    <div class="section">
+        <h3>Manual Weather Test</h3>
+        <p>Location: <span id="location">Not loaded</span></p>
+        <p>Weather: <span id="weather">Not loaded</span></p>
+        <div>
+            <h4>Irrigation Tips:</h4>
+            <ul id="irrigationTips"><li>Not loaded</li></ul>
+        </div>
+        <button onclick="testWeatherManually()">Test Weather Function</button>
+        <button onclick="testBackendDirectly()">Test Backend Directly</button>
+    </div>
+
+    <script>
+        // Override console.log to capture logs
+        const originalLog = console.log;
+        const originalError = console.error;
+        
+        function logToPage(message, type = 'log') {
+            const logsDiv = document.getElementById('logs');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? '#f44' : '#0f0';
+            logsDiv.innerHTML += `<div style="color: ${color}">[${timestamp}] ${message}</div>`;
+            logsDiv.scrollTop = logsDiv.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            logToPage(args.join(' '));
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            logToPage(args.join(' '), 'error');
+        };
+        
+        function clearLogs() {
+            document.getElementById('logs').innerHTML = '';
+        }
+        
+        // Weather API function
+        async function getWeatherData(lat, lon) {
+            try {
+                const response = await fetch(`http://localhost:3000/api/weather/${lat}/${lon}`);
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error('Weather API error:', error);
+                return null;
+            }
+        }
+        
+        // Generate irrigation tips (fallback)
+        function generateIrrigationTips(weatherData) {
+            const tips = [];
+            
+            if (weatherData.temperature > 30) {
+                tips.push('🌡️ High temperature detected - increase irrigation frequency');
+                tips.push('💧 Consider early morning or evening watering');
+            }
+            
+            if (weatherData.humidity < 50) {
+                tips.push('💨 Low humidity - plants may need extra water');
+            }
+            
+            if (weatherData.condition === 'Sunny') {
+                tips.push('☀️ Sunny conditions - monitor soil moisture closely');
+            } else if (weatherData.condition === 'Cloudy') {
+                tips.push('☁️ Cloudy weather - reduce irrigation as needed');
+            }
+            
+            tips.push('📊 Check soil moisture before watering');
+            tips.push('🕐 Best irrigation times: 6-8 AM and 6-8 PM');
+            
+            return tips;
+        }
+        
+        async function testWeatherManually() {
+            console.log('🧪 Starting manual weather test...');
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    async function(position) {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        
+                        console.log(`📍 Location: ${lat}, ${lon}`);
+                        document.getElementById('location').textContent = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+                        
+                        try {
+                            const weatherResponse = await getWeatherData(lat, lon);
+                            console.log('🌦️ Weather response:', weatherResponse);
+                            
+                            if (weatherResponse && weatherResponse.status === 'success') {
+                                const weatherData = weatherResponse.data;
+                                document.getElementById('weather').innerHTML = `
+                                    ${weatherData.temperature}°C, ${weatherData.humidity}% humidity, ${weatherData.condition}
+                                `;
+                                
+                                const tips = generateIrrigationTips(weatherData);
+                                document.getElementById('irrigationTips').innerHTML = tips.map(tip => `<li>${tip}</li>`).join('');
+                                
+                                console.log('✅ Weather test successful!');
+                            } else {
+                                throw new Error('Invalid weather response');
+                            }
+                        } catch (error) {
+                            console.error('❌ Weather test failed:', error);
+                            document.getElementById('weather').textContent = 'Error: ' + error.message;
+                        }
+                    },
+                    function(error) {
+                        console.error('❌ Geolocation failed:', error);
+                        document.getElementById('location').textContent = 'Geolocation denied';
+                    }
+                );
+            } else {
+                console.error('❌ Geolocation not supported');
+                document.getElementById('location').textContent = 'Geolocation not supported';
+            }
+        }
+        
+        async function testBackendDirectly() {
+            console.log('🧪 Testing backend directly...');
+            
+            try {
+                // Test with fixed coordinates (Delhi)
+                const response = await fetch('http://localhost:3000/api/weather/28.6139/77.2090');
+                const data = await response.json();
+                console.log('🌐 Direct backend response:', data);
+                
+                if (data.status === 'success') {
+                    console.log('✅ Backend is working correctly!');
+                    document.getElementById('weather').innerHTML = `
+                        Backend Test: ${data.data.temperature}°C, ${data.data.humidity}% humidity, ${data.data.condition}
+                    `;
+                } else {
+                    console.error('❌ Backend returned error');
+                }
+            } catch (error) {
+                console.error('❌ Backend connection failed:', error);
+            }
+        }
+        
+        // Auto-run backend test on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Weather debug page loaded');
+            testBackendDirectly();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmAssist – Farmer Query & Advisory System</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="index.css">
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#11a754">
+
+  <!-- Optional icons -->
+  <link rel="icon" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-512.png">
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="logo">FarmAssist</div>
+    <ul>
+      <li><a href="#home" data-i18n="nav_home">Home</a></li>
+      <li><a href="#query" data-i18n="nav_query">Voice/Text/Image</a></li>
+      <li><a href="#irrigation" data-i18n="nav_irrigation">Irrigation Tips</a></li>
+      <li><a href="#animal" data-i18n="nav_animal">Animal Care</a></li>
+      <li><a href="#e-commerce" data-i18n="nav_market">Market</a></li>
+      <li><a href="#community" data-i18n="nav_community">Schemes & Community</a></li>
+    </ul>
+    <!-- Language Selector -->
+    <select id="languageSelect">
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+    </select>
+  </nav>
+
+
+  <!-- Main Sections -->
+  <main class="slides">
+    
+    <!-- HOME SECTION -->
+    <section id="home">
+      <h1 data-i18n="home_title">FarmAssist</h1>
+      <div class="tagline-box" data-i18n="home_tagline">Smart Farming Tools at Your Fingertips</div>
+
+
+      <div class="home-features">
+        <div class="feature-card" onclick="scrollToSection('query')">
+          <div class="feature-icon">🎙️</div>
+          <span>Voice & Text Queries</span>
+        </div>
+        <div class="feature-card" onclick="scrollToSection('animal')">
+          <div class="feature-icon">🐄</div>
+          <span>Animal Care Advice</span>
+        </div>
+        <div class="feature-card" onclick="scrollToSection('e-commerce')">
+          <div class="feature-icon">💰</div>
+          <span>Profit & Market Prices</span>
+        </div>
+        <div class="feature-card" onclick="scrollToSection('irrigation')">
+          <div class="feature-icon">💧</div>
+          <span>Irrigation Tips & Weather</span>
+        </div>
+        <div class="feature-card" onclick="scrollToSection('community')">
+          <div class="feature-icon">🏛️</div>
+          <span>Govt Schemes & Community</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUERY SECTION -->
+<section id="query" class="slide">
+  <h1 data-i18n="chatbot_title">🎙 Voice, Text & Image Query</h1>
+  <div class="query-container">
+
+    <!-- Voice Query -->
+    <div class="query-box voice-query">
+      <h2 data-i18n="voice_title">🎤 Voice Query</h2>
+      <button id="startVoice" data-i18n="btn_start_voice">Start Voice</button>
+      <p id="voiceStatus" data-i18n="voice_status">Voice status: idle</p>
+    </div>
+
+    <!-- Text Query -->
+    <div class="query-box text-query">
+      <h2 data-i18n="text_title">⌨ Text Query</h2>
+      <textarea id="textQuery" data-i18n-placeholder="text_placeholder" placeholder="Type your question here..."></textarea><br>
+      <select id="voiceLang">
+        <option value="en-IN">English (India)</option>
+        <option value="hi-IN">हिन्दी</option>
+        <option value="te-IN">తెలుగు</option>
+        <option value="ta-IN">தமிழ்</option>
+        <option value="kn-IN">ಕನ್ನಡ</option>
+        <option value="mr-IN">मराठी</option>
+        <option value="bn-IN">বাংলা</option>
+      </select>
+      <button id="sendQuery" data-i18n="btn_send">Send Query</button>
+    </div>
+
+    <!-- Image Query -->
+    <div class="query-box image-query">
+      <h2 data-i18n="image_title">📷 Image Query</h2>
+      <input type="file" id="imageInput" accept="image/*" />
+      <div id="imagePreview"></div>
+    </div>
+
+    <!-- Assistant Output -->
+    <div id="assistantOutput" class="assistant-box">
+      <h2>💬 Assistant Response</h2>
+      <p id="assistantText" data-i18n="assistant_output">Your answer will appear here...</p>
+    </div>
+  </div>
+</section>
+
+
+  
+
+   <!-- IRRIGATION SECTION -->
+<section id="irrigation">
+  <h2>🌦 Live Location & Irrigation Tips</h2>
+  <div class="irrigation-container">
+    <div class="irrigation-card" id="weatherCard">
+      <h3>🌍 Your Location</h3>
+      <p id="location">Detecting location...</p>
+      <h3>☀ Weather Info</h3>
+      <p id="weather">Loading weather...</p>
+      <button id="refreshWeather">Refresh Weather</button>
+      <button onclick="testWeatherConnection()" style="margin-left: 10px; background: #ffa500; padding: 8px 12px; border: none; border-radius: 5px; color: white; cursor: pointer;">🔍 Debug</button>
+    </div>
+    <div class="irrigation-card" id="tipsCard">
+      <h3>💧 Irrigation Tips</h3>
+      <ul id="irrigationTips">
+        <li>Loading tips...</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="animal" class="slide">
+  <h1>🌾 Farm Assistant Chat</h1>
+  
+  <div class="clean-chat-box">
+    <div class="chat-header">
+      <span class="status-dot"></span>
+      <h3>FarmBot Assistant</h3>
+    </div>
+    
+    <div class="chat-messages" id="chatMessages">
+      <div class="bot-message">
+        <div class="message-content">
+          Welcome! I'm your farming assistant. Ask me about:<br>
+          • Animal care and health<br>
+          • Crop management<br>
+          • Irrigation tips<br>
+          • Pest control<br>
+        </div>
+      </div>
+    </div>
+    
+    <div class="chat-input-container">
+      <input type="text" id="farmQuestion" placeholder="Type your farming question here..." maxlength="150">
+      <button id="askButton" onclick="askFarmQuestion()">Ask</button>
+    </div>
+    
+    <div class="quick-questions">
+      <button onclick="quickAsk('sick cow symptoms')">Sick Cow</button>
+      <button onclick="quickAsk('best fertilizer for crops')">Fertilizers</button>
+      <button onclick="quickAsk('when to water plants')">Irrigation</button>
+      <button onclick="quickAsk('natural pest control')">Pest Control</button>
+    </div>
+  </div>
+
+  <div class="emergency-contacts">
+    <h3>🚨 Emergency Contacts</h3>
+    <div class="contact-list">
+      <div class="contact-item">📞 Animal Helpline: 1800-425-0000</div>
+      <div class="contact-item">🏥 Vet Emergency: 1800-180-1551</div>
+      <div class="contact-item">📍 Local PHC: Contact nearest health center</div>
+    </div>
+  </div>
+</section>
+
+
+    <!-- MARKET / E-COMMERCE SECTION -->
+    <section id="e-commerce" class="slide">
+      <h2>💰 Profits & Business</h2>
+      <div class="ecommerce-grid-3">
+        <div class="card">
+          <h3>📊 Profit & Loss Calculator</h3>
+          <label for="costPrice">Cost Price (₹ per unit):</label>
+          <input type="number" id="costPrice" placeholder="Enter cost price">
+          <label for="sellingPrice">Selling Price (₹ per unit):</label>
+          <input type="number" id="sellingPrice" placeholder="Enter selling price">
+          <label for="quantity">Quantity Sold:</label>
+          <input type="number" id="quantity" placeholder="Enter quantity">
+          <button onclick="calculateProfitLoss()">Calculate</button>
+          <div id="profitLossResult"></div>
+        </div>
+
+        <div class="card">
+          <h3>🤝 Seller ↔ Buyer</h3>
+          <button onclick="startNegotiation()">Start Negotiation</button>
+          <div id="negotiationChat" style="display:none; margin-top:10px;">
+            <textarea id="chatBox" rows="4" placeholder="Type your message here..."></textarea>
+            <button onclick="sendMessage()">Send</button>
+            <div id="chatHistory"></div>
+          </div>
+        </div>
+
+        <div class="card products">
+          <h3>🛒 Products to Sell</h3>
+          <form id="productForm">
+            <input type="text" id="productName" placeholder="Product Name" required>
+            <input type="number" id="productPrice" placeholder="Price (₹)" required>
+            <input type="number" id="productQty" placeholder="Quantity" required>
+            <button type="button" onclick="addProduct()">Add Product</button>
+          </form>
+          <div id="productList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMMUNITY / SCHEMES SECTION -->
+    <section id="community" class="slide">
+  <h2>📘 Govt. Schemes & Community</h2>
+
+  <!-- Search / Filter (optional) -->
+  <input type="text" id="schemeSearch" placeholder="Search schemes..." />
+
+  <ul class="scheme-list">
+    <!-- Scheme Card 1 -->
+    <li class="scheme-card">
+      <div class="card-image">
+        <div class="scheme-icon">💰</div>
+        <span class="badge">Income</span>
+      </div>
+      <a href="https://pmkisan.gov.in/homenew.aspx" target="_blank" onclick="return true;">PM-Kisan Yojana</a>
+      <div class="tooltip">₹6,000/year in 3 installments for eligible farmers</div>
+      <button class="apply-btn" onclick="window.open('https://pmkisan.gov.in/homenew.aspx', '_blank'); return false;">Apply Now</button>
+      <details>
+        <summary>Learn More</summary>
+        <p>The Pradhan Mantri Kisan Samman Nidhi (PM-Kisan) provides income support of ₹6,000 per year, paid in three equal installments. Registration can be done via the PM-Kisan portal or Common Service Centers.</p>
+        <div style="margin-top: 10px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 5px;">
+          <strong>📝 If website doesn't work:</strong><br>
+          • Visit your nearest Common Service Center (CSC)<br>
+          • Contact your local agriculture officer<br>
+          • Try alternative URLs: pmkisan.nic.in<br>
+          • Call PM-Kisan helpline: 155261<br>
+          <strong>💰 Eligibility:</strong> Small & marginal farmers with cultivable land
+        </div>
+      </details>
+    </li>
+
+    <!-- Scheme Card 2 -->
+    <li class="scheme-card">
+      <div class="card-image">
+        <div class="scheme-icon">🛡️</div>
+        <span class="badge">Insurance</span>
+      </div>
+      <a href="https://www.pmfby.gov.in/" target="_blank">Crop Insurance</a>
+      <div class="tooltip">Protects farmers from crop loss due to natural calamities</div>
+      <button class="apply-btn" onclick="window.open('https://www.pmfby.gov.in/', '_blank')">Check Eligibility</button>
+      <details>
+        <summary>Learn More</summary>
+        <p>Crop Insurance provides coverage against crop loss due to floods, droughts, pests, and diseases. Premium subsidies are available for eligible farmers.</p>
+      </details>
+    </li>
+
+    <!-- Scheme Card 3 -->
+    <li class="scheme-card">
+      <div class="card-image">
+        <div class="scheme-icon">🌱</div>
+        <span class="badge">Soil</span>
+      </div>
+      <a href="https://soilhealth.dac.gov.in/" target="_blank">Soil Health Card</a>
+      <div class="tooltip">Helps farmers understand nutrient status of their soil</div>
+      <button class="apply-btn" onclick="window.open('https://soilhealth.dac.gov.in/', '_blank')">Get Card</button>
+      <details>
+        <summary>Learn More</summary>
+        <p>Soil Health Card scheme provides farmers with detailed information on the nutrient status of their soil and recommendations for improving fertility.</p>
+      </details>
+    </li>
+  </ul>
+</section>
+
+  </main>
+
+  <footer>
+    <p>© 2025 FarmAssist – Built for Farmers</p>
+  </footer>
+
+  <!-- JS -->
+  <script src="index.js"></script>
+</body>
+</html>
